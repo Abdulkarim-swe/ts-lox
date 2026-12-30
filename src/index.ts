@@ -54,7 +54,7 @@ export class Lox {
     }
 
     public static reportError(line: number, where: string, message: string): void{
-        console.error(`At line ${line} Error ${where}: ${message}.`)
+        console.error(`At line ${line} Error${where ? " " + where : ""}: ${message}.`)
         this.hasError = true
     }
 }

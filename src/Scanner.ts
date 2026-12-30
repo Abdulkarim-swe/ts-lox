@@ -80,12 +80,14 @@ export class Scanner {
                 this.addToken(this.match("=") ? TokenType.LESS_EQUAL : TokenType.LESS);
                 break;
 
-            // Slash & single-line comment
+            // Slash, single-line comment and multi-line comment
             case "/":
                 if (this.match("/")) {
                     while (!this.isAtEnd() && this.peek() !== "\n") {
                         this.move();
                     }
+                } else if (this.match("*")) {
+                    this.blockComment();
                 } else {
                     this.addToken(TokenType.SLASH);
                 }
@@ -111,7 +113,7 @@ export class Scanner {
                 } else if (this.isAlpha(char)) {
                     this.scanIdentifier();
                 } else {
-                    Lox.reportError(this.line, "${char}", `Unexpected character`);
+                    Lox.reportError(this.line, `"${char}"`, "Unexpected character");
                 }
                 break;
         }
@@ -162,6 +164,22 @@ export class Scanner {
         this.addToken(type);
     }
 
+    private blockComment(): void {
+        while (!this.isAtEnd()) {
+            if (this.peek() === "*" && this.peekNext() === "/")break;
+                if (this.peek() === "\n") this.line++;
+                this.move();
+            }
+
+        if (this.isAtEnd()) {
+            Lox.reportError(this.line, "", "Unterminated block comment");
+        } else {
+            // consume the closing "*/"
+            this.move();
+            this.move();
+        }
+    }
+
     // -- helpers --
 
     private move(): string {
@@ -207,3 +225,4 @@ export class Scanner {
         this.tokens.push(new Token(type, lexeme, literal, this.line));
     }
 }
+
